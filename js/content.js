@@ -10,6 +10,8 @@
   - Items appear in the order you list them. Newest first works well.
   - Marketing work for Tim McDowell Equipment Ltd. is in tmeSocial and tmeBooklets.
   - Marketing work for KES Equipment is in kesSocial.
+  - Posts on the Volunteering page: the ones you add by hand are in volunteeringPosts. The ones that
+    come from Facebook and Instagram are copied in automatically (see js/posts.js and tools/sync_posts.py).
   - Photos from Gold Leaf Financial Group are in goldLeaf.
   - Software projects are in software (one block each). "stack" lists the tools used; each name is
     shown with its logo from the logos list just above it.
@@ -277,6 +279,37 @@ window.PORTFOLIO = {
     { id: "kes-20251031-1", title: "Happy Halloween", category: "Team, events and holidays", year: "Oct 31, 2025", date: "2025-10-31", ratio: "1200 / 1200", purpose: "wishing the community a happy Halloween", link: "https://www.instagram.com/p/DQfOgRujzW9/", linkLabel: "Instagram", images: [{ src: "assets/kes/social/2025-10-31-happy-halloween.jpg", alt: "Social media post: Happy Halloween" }] },
     { id: "kes-20250930-1", title: "We Build Bridges Too!", category: "Equipment", year: "Sep 30, 2025", date: "2025-09-30", ratio: "1200 / 628", purpose: "promoting the KES portable logging bridges, built for low-volume crown land roads", link: "https://www.instagram.com/p/DPPF2__j2dB/", linkLabel: "Instagram", images: [{ src: "assets/kes/social/2025-09-30-we-build-bridges-too.jpg", alt: "Social media post: We Build Bridges Too!" }] },
     { id: "kes-20250926-1", title: "KES SL 4500 Scissor Lift Sold", category: "Equipment", year: "Sep 26, 2025", date: "2025-09-26", ratio: "1200 / 628", purpose: "announcing that a KES SL 4500 scissor lift had been sold and was on its way to a customer", link: "https://www.instagram.com/p/DPEZJtLDymP/", linkLabel: "Instagram", images: [{ src: "assets/kes/social/2025-09-26-kes-sl-4500-scissor-lift-sold.jpg", alt: "Social media post: KES SL 4500 Scissor Lift Sold" }] },
+  ],
+
+  /* ---------- Volunteering page: posts added by hand (volunteering.html) ---------- */
+  /* Same format as tmeSocial, plus  project: "pokemon"  or  project: "porchlight"  to say which block the
+     post belongs to. Posts without a "date" come first, then everything else newest first.
+     Use this for work that does not come from a page the sync script can read. Posts the script copies
+     from Facebook and Instagram are added on their own (js/posts.js), so they do not go here.
+     To add a post: copy a block, change the id, title, summary and images (a carousel is several images),
+     and put the pictures in assets/volunteering/posts/. Add  date: "2026-12-09"  and  year: "Dec 9, 2026"
+     once you know the day it was posted, plus  source: "Facebook"  and  link: "https://..."  if you have it. */
+  volunteeringPosts: [
+    { id: "pokemon-clone-raid-day", project: "pokemon", title: "Clone Special Raid Day", category: "Event guides", ratio: "1080 / 1350",
+      summary: "A three-slide guide for a raid day: the schedule and the five featured Pok\u00e9mon, the raid bosses with the featured attack, and the event bonuses with the ticket.",
+      images: [
+        { src: "assets/volunteering/posts/clone-raid-day-1.jpg", alt: "Slide 1 of 3: Clone Special Raid Day on Saturday, December 19, with the timeline of the day and the five featured Pok\u00e9mon" },
+        { src: "assets/volunteering/posts/clone-raid-day-2.jpg", alt: "Slide 2 of 3: the raid bosses by tier and the featured attack of the 5-star boss" },
+        { src: "assets/volunteering/posts/clone-raid-day-3.jpg", alt: "Slide 3 of 3: the event bonuses and the optional event ticket" }
+      ] },
+    { id: "pokemon-new-years-2027", project: "pokemon", title: "New Year\u2019s 2027", category: "Event guides", ratio: "1080 / 1350",
+      summary: "A four-slide guide to the New Year\u2019s event: the dates and the Shiny-boosted Pok\u00e9mon, the branching timed research, the raids and eggs, and a Shiny cheat sheet with the bonuses.",
+      images: [
+        { src: "assets/volunteering/posts/new-years-2027-1.jpg", alt: "Slide 1 of 4: New Year\u2019s 2027 event overview with the dates, the Shiny-boosted Pok\u00e9mon and the key numbers" },
+        { src: "assets/volunteering/posts/new-years-2027-2.jpg", alt: "Slide 2 of 4: the branching timed research, with three paths and their rewards" },
+        { src: "assets/volunteering/posts/new-years-2027-3.jpg", alt: "Slide 3 of 4: the raid bosses and the 2 km egg hatches, all with a Shiny chance" },
+        { src: "assets/volunteering/posts/new-years-2027-4.jpg", alt: "Slide 4 of 4: the Shiny hunt cheat sheet and the event bonuses" }
+      ] },
+    { id: "porchlight-nomination", project: "porchlight", title: "We\u2019ve been nominated", category: "Announcements", ratio: "1080 / 1350",
+      summary: "An announcement graphic for the company\u2019s nomination for the Community Impact Award at the Greater Sudbury Chamber of Commerce Business Excellence Awards.",
+      images: [
+        { src: "assets/volunteering/posts/porchlight-nomination.jpg", alt: "Announcement graphic with the theatre company\u2019s logo, the headline \u201cWe\u2019ve been nominated!\u201d, a photo of two actors on stage and a line about the Community Impact Award nomination" }
+      ] }
   ],
 
   /* ---------- Gold Leaf Financial Group: photos (gold-leaf.html) ---------- */

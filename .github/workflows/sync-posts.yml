@@ -1,0 +1,55 @@
+# Copies new Facebook and Instagram posts onto the Volunteering page, once a day.
+# It needs the repository secret META_TOKEN_POKEMON (see "Posts on the Volunteering page" in README.md).
+# Without that secret it does nothing. You can also run it yourself: Actions tab > Sync posts > Run workflow.
+name: Sync posts
+
+on:
+  schedule:
+    - cron: "17 11 * * *"      # every day at 11:17 UTC, about 6:17 a.m. in Sudbury
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-posts
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Copy new posts
+        id: sync
+        continue-on-error: true
+        env:
+          META_TOKEN_POKEMON: ${{ secrets.META_TOKEN_POKEMON }}
+          META_TOKEN_PORCHLIGHT: ${{ secrets.META_TOKEN_PORCHLIGHT }}
+        run: python3 tools/sync_posts.py
+
+      - name: Publish new posts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data assets/social js/posts.js volunteering.html
+          if git diff --cached --quiet; then
+            echo "Nothing new to publish."
+          else
+            git commit -m "Sync posts from Facebook and Instagram"
+            git push
+          fi
+
+      - name: Report a problem
+        if: steps.sync.outcome == 'failure'
+        run: |
+          echo "The sync hit a problem. Open the 'Copy new posts' step above to read it."
+          exit 1

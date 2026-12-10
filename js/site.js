@@ -111,146 +111,38 @@
 
   /* ---------- Gallery pages (graphic design samples and social posts) ---------- */
 
-  function initDesign() {
-    var wall = document.getElementById('wall');
-    if (!wall) return;
+  var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-    var filters = document.getElementById('filters');
-    var count = document.getElementById('count');
-    var viewer = document.getElementById('viewer');
-    var noun = wall.getAttribute('data-noun') || 'project';
-    var labelMode = wall.getAttribute('data-label');          /* "date": cards show the date, not the title */
-    var limit = parseInt(wall.getAttribute('data-initial'), 10) || Infinity;
-    var more = document.getElementById('more');
-    var section = wall.closest('section');
-    var projects = collection(wall, 'design').filter(function (p) { return p && p.id && p.images && p.images.length; });
-    var byId = {};
-    var state = { category: 'All', projectId: null, imageIndex: 0 };
+  /* "2026-04-15" becomes "April 15, 2026" */
+  function longDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    return m ? MONTH_NAMES[parseInt(m[2], 10) - 1] + ' ' + parseInt(m[3], 10) + ', ' + m[1] : '';
+  }
 
-    if (!projects.length) {
-      wall.parentNode.insertBefore(
-        emptyMessage('No work added yet. Add items to js/content.js and they will show up here.'),
-        wall
-      );
-      return;
-    }
-    projects.forEach(function (p) { byId[p.id] = p; });
-
-    /* Filter buttons, built from the categories you use. data-category-order="A|B|C" sets their order. */
-    var categories = ['All'];
-    projects.forEach(function (p) {
-      if (p.category && categories.indexOf(p.category) === -1) categories.push(p.category);
+  /* The list of posts for one project on the Volunteering page: the ones added by hand in
+     js/content.js (volunteeringPosts, each with project: "name") plus the ones tools/sync_posts.py
+     copied from Facebook and Instagram into js/posts.js. Hand-added items without a date come
+     first, then everything else newest first. */
+  function postsFor(project) {
+    var manual = (Array.isArray(data.volunteeringPosts) ? data.volunteeringPosts : []).filter(function (p) {
+      return p && p.project === project;
     });
-    var preferred = (wall.getAttribute('data-category-order') || '').split('|');
-    categories.sort(function (a, b) {
-      if (a === 'All') return -1;
-      if (b === 'All') return 1;
-      var ia = preferred.indexOf(a);
-      var ib = preferred.indexOf(b);
-      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    var feed = (window.SOCIAL_FEED && Array.isArray(window.SOCIAL_FEED[project])) ? window.SOCIAL_FEED[project] : [];
+    var seen = {};
+    var all = manual.concat(feed).filter(function (p) {
+      if (!p || !p.id || seen[p.id]) return false;
+      seen[p.id] = true;
+      return true;
     });
-
-    function matches(p) { return state.category === 'All' || p.category === state.category; }
-    function visibleProjects() { return projects.filter(matches); }
-
-    var frames = {};
-    var lastColumns = 0;
-
-    function ratioValue(text) {
-      var m = /([\d.]+)\s*\/\s*([\d.]+)/.exec(text || '4 / 5');
-      return m ? parseFloat(m[1]) / parseFloat(m[2]) : 0.8;
-    }
-
-    function columnCount() {
-      var gap = parseFloat(getComputedStyle(wall).columnGap) || 32;
-      return Math.max(1, Math.min(3, Math.floor((wall.clientWidth + gap) / (300 + gap))));
-    }
-
-    /* Put each project in whichever column is currently shortest. Heights come from
-       each project's ratio, so this works before any image has loaded. */
-    function layout() {
-      var n = columnCount();
-      var cols = [];
-      var heights = [];
-      lastColumns = n;
-      wall.style.setProperty('--cols', n);
-      wall.replaceChildren();
-      for (var i = 0; i < n; i++) {
-        var col = h('ul', { 'class': 'wall-col' });
-        cols.push(col);
-        heights.push(0);
-        wall.appendChild(col);
-      }
-      visibleProjects().slice(0, limit).forEach(function (p) {
-        var k = heights.indexOf(Math.min.apply(null, heights));
-        cols[k].appendChild(frames[p.id]);
-        heights[k] += 1 / ratioValue(p.ratio) + 0.15;
-      });
-    }
-
-    function applyFilter(category) {
-      state.category = category;
-      Array.prototype.forEach.call(filters.children, function (button) {
-        button.setAttribute('aria-pressed', String(button.getAttribute('data-category') === category));
-      });
-      layout();
-      var n = visibleProjects().length;
-      var shown = Math.min(n, limit);
-      var plural = n === 1 ? noun : noun + 's';
-      if (count) count.textContent = shown < n ? 'Showing ' + shown + ' of ' + n + ' ' + plural : n + ' ' + plural;
-      if (more) {
-        more.hidden = shown >= n;
-        more.textContent = 'Show all ' + n + ' ' + plural;
-      }
-    }
-
-    if (more) {
-      more.addEventListener('click', function () {
-        limit = Infinity;
-        applyFilter(state.category);
-      });
-    }
-
-    var resizeTimer;
-    window.addEventListener('resize', function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        if (columnCount() !== lastColumns) layout();
-      }, 120);
+    var undated = all.filter(function (p) { return !p.date; });
+    var dated = all.filter(function (p) { return p.date; }).sort(function (a, b) {
+      return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
     });
+    return undated.concat(dated);
+  }
 
-    if (categories.length > 2) {
-      categories.forEach(function (category) {
-        var button = h('button', { type: 'button', 'class': 'chip', 'data-category': category, text: category });
-        button.addEventListener('click', function () { applyFilter(category); });
-        filters.appendChild(button);
-      });
-    } else {
-      filters.hidden = true;
-    }
-
-    /* The wall of work */
-    projects.forEach(function (p) {
-      var stamp = p.year ? String(p.year) : '';
-      var cover = artwork(p.images[0], p.ratio, '', true);
-      if (p.video) cover.classList.add('has-video');
-      var open = h('button', {
-        type: 'button',
-        'class': 'frame-open',
-        'aria-label': p.title + (p.video ? ', video' : '') + (stamp ? ', ' + stamp : '')
-      }, [
-        h('span', { 'class': 'frame-label' }, [
-          h('span', { 'class': 'frame-title', text: labelMode === 'date' ? stamp : p.title }),
-          h('span', { 'class': 'frame-year', text: labelMode === 'date' ? '' : stamp })
-        ]),
-        cover
-      ]);
-      open.addEventListener('click', function () { openProject(p.id); });
-      frames[p.id] = h('li', { 'class': 'frame', 'data-id': p.id }, [open]);
-    });
-    applyFilter('All');
-
-    /* Viewer */
+  /* One viewer (<dialog id="viewer">) is shared by every gallery on a page. */
+  function makeViewer(viewer) {
     var art = document.getElementById('viewer-art');
     var thumbs = document.getElementById('viewer-thumbs');
     var meta = document.getElementById('viewer-meta');
@@ -259,13 +151,7 @@
     var specs = document.getElementById('viewer-specs');
     var posted = document.getElementById('viewer-posted');
     var link = document.getElementById('viewer-link');
-    var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-    /* "2026-04-15" becomes "April 15, 2026" */
-    function longDate(iso) {
-      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
-      return m ? MONTH_NAMES[parseInt(m[2], 10) - 1] + ' ' + parseInt(m[3], 10) + ', ' + m[1] : '';
-    }
+    var current = null;   /* { gallery, project } */
 
     function stopVideo() {
       var playing = art.querySelector('video');
@@ -273,9 +159,8 @@
     }
 
     function showImage(index) {
-      var p = byId[state.projectId];
+      var p = current.project;
       var image = p.images[index];
-      state.imageIndex = index;
       stopVideo();
       if (p.video && index === 0) {
         var clip = h('video', {
@@ -305,20 +190,22 @@
       });
     }
 
-    function fillViewer(p) {
+    function fill(p) {
       var when = longDate(p.date);
       /* The sentence below repeats the date, so the small line above the title drops it. */
-      meta.textContent = [p.category, p.purpose && when ? '' : p.year].filter(Boolean).join(', ');
-      title.textContent = p.title;
+      var sentence = '';
       if (p.purpose && when) {
-        posted.textContent = 'I posted this ' + (p.approx ? 'around ' : 'on ') + when + ' with the purpose of ' + p.purpose + '.';
-        posted.hidden = false;
-      } else {
-        posted.hidden = true;
+        sentence = 'I posted this ' + (p.approx ? 'around ' : 'on ') + when + ' with the purpose of ' + p.purpose + '.';
+      } else if (p.source && when) {
+        sentence = 'Posted on ' + p.source + ' on ' + when + '.';
       }
+      meta.textContent = [p.category, sentence ? '' : p.year].filter(Boolean).join(', ');
+      title.textContent = p.title;
+      posted.textContent = sentence;
+      posted.hidden = !sentence;
       if (p.link) {
         link.href = p.link;
-        link.textContent = 'See the original on ' + (p.linkLabel || 'the web');
+        link.textContent = 'See the original on ' + (p.linkLabel || p.source || 'the web');
         link.appendChild(h('span', { 'class': 'visually-hidden', text: ' (opens in a new tab)' }));
         link.hidden = false;
       } else {
@@ -349,24 +236,28 @@
       showImage(0);
     }
 
-    function openProject(id) {
-      var p = byId[id];
+    function open(gallery, id) {
+      var p = gallery.byId[id];
       if (!p) return;
-      state.projectId = id;
-      fillViewer(p);
+      current = { gallery: gallery, project: p };
+      fill(p);
       if (!viewer.open) {
         viewer.showModal();
         document.documentElement.classList.add('modal-open');
       }
       viewer.scrollTop = 0;
+      /* Stepping to another post rebuilds the thumbnails. If the focused one was removed, put focus back
+         inside the viewer so the arrow keys keep working. */
+      if (!viewer.contains(document.activeElement)) document.getElementById('viewer-close').focus();
       setHash('#project=' + encodeURIComponent(id));
     }
 
     function step(delta) {
-      var list = visibleProjects();
-      var at = list.findIndex(function (p) { return p.id === state.projectId; });
+      if (!current) return;
+      var list = current.gallery.visible();
+      var at = list.findIndex(function (p) { return p.id === current.project.id; });
       if (!list.length) return;
-      openProject(list[(at + delta + list.length) % list.length].id);
+      open(current.gallery, list[(at + delta + list.length) % list.length].id);
     }
 
     document.getElementById('viewer-close').addEventListener('click', function () { viewer.close(); });
@@ -388,14 +279,232 @@
     viewer.addEventListener('close', function () {
       stopVideo();
       document.documentElement.classList.remove('modal-open');
-      if (location.hash.indexOf('#project=') === 0) setHash(section && section.id ? '#' + section.id : location.pathname.split('/').pop() || '');
+      if (location.hash.indexOf('#project=') === 0) {
+        var section = current && current.gallery.section;
+        setHash(section && section.id ? '#' + section.id : location.pathname.split('/').pop() || '');
+      }
+    });
+
+    return { open: open };
+  }
+
+  /* One wall of work: filter buttons, balanced columns, "Show all" button. g = { wall, filters,
+     count, more, section, projects, noun, labelMode, limit } */
+  function buildGallery(g) {
+    var wall = g.wall;
+    var filters = g.filters;
+    var count = g.count;
+    var more = g.more;
+    var noun = g.noun;
+    var labelMode = g.labelMode;
+    var limit = g.limit;
+    var projects = g.projects;
+    var byId = g.byId;
+    var state = { category: 'All' };
+
+    projects.forEach(function (p) { byId[p.id] = p; });
+
+    /* Filter buttons, built from the categories you use. data-category-order="A|B|C" sets their order. */
+    var categories = ['All'];
+    projects.forEach(function (p) {
+      if (p.category && categories.indexOf(p.category) === -1) categories.push(p.category);
+    });
+    var preferred = (wall.getAttribute('data-category-order') || '').split('|');
+    categories.sort(function (a, b) {
+      if (a === 'All') return -1;
+      if (b === 'All') return 1;
+      var ia = preferred.indexOf(a);
+      var ib = preferred.indexOf(b);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+
+    function matches(p) { return state.category === 'All' || p.category === state.category; }
+    function visibleProjects() { return projects.filter(matches); }
+    g.visible = visibleProjects;
+
+    var frames = {};
+    var lastColumns = 0;
+
+    function ratioValue(text) {
+      var m = /([\d.]+)\s*\/\s*([\d.]+)/.exec(text || '4 / 5');
+      return m ? parseFloat(m[1]) / parseFloat(m[2]) : 0.8;
+    }
+
+    var maxColumns = parseInt(wall.getAttribute('data-max-cols'), 10) || 3;
+
+    function columnCount() {
+      var gap = parseFloat(getComputedStyle(wall).columnGap) || 32;
+      return Math.max(1, Math.min(maxColumns, Math.floor((wall.clientWidth + gap) / (300 + gap))));
+    }
+
+    /* Put each project in whichever column is currently shortest. Heights come from
+       each project's ratio, so this works before any image has loaded. */
+    function layout() {
+      var n = columnCount();
+      var cols = [];
+      var heights = [];
+      lastColumns = n;
+      wall.style.setProperty('--cols', n);
+      wall.replaceChildren();
+      for (var i = 0; i < n; i++) {
+        var col = h('ul', { 'class': 'wall-col' });
+        cols.push(col);
+        heights.push(0);
+        wall.appendChild(col);
+      }
+      visibleProjects().slice(0, limit).forEach(function (p) {
+        var k = heights.indexOf(Math.min.apply(null, heights));
+        cols[k].appendChild(frames[p.id]);
+        heights[k] += 1 / ratioValue(p.ratio) + 0.15;
+      });
+    }
+
+    function applyFilter(category) {
+      state.category = category;
+      if (filters) {
+        Array.prototype.forEach.call(filters.children, function (button) {
+          button.setAttribute('aria-pressed', String(button.getAttribute('data-category') === category));
+        });
+      }
+      layout();
+      var n = visibleProjects().length;
+      var shown = Math.min(n, limit);
+      var plural = n === 1 ? noun : noun + 's';
+      if (count) count.textContent = shown < n ? 'Showing ' + shown + ' of ' + n + ' ' + plural : n + ' ' + plural;
+      if (more) {
+        more.hidden = shown >= n;
+        more.textContent = 'Show all ' + n + ' ' + plural;
+      }
+    }
+
+    if (more) {
+      more.addEventListener('click', function () {
+        limit = Infinity;
+        applyFilter(state.category);
+      });
+    }
+
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        if (columnCount() !== lastColumns) layout();
+      }, 120);
+    });
+
+    if (filters) {
+      if (categories.length > 2) {
+        categories.forEach(function (category) {
+          var button = h('button', { type: 'button', 'class': 'chip', 'data-category': category, text: category });
+          button.addEventListener('click', function () { applyFilter(category); });
+          filters.appendChild(button);
+        });
+      } else {
+        filters.hidden = true;
+      }
+    }
+
+    /* The wall of work */
+    projects.forEach(function (p) {
+      var stamp = p.year ? String(p.year) : '';
+      var cover = artwork(p.images[0], p.ratio, '', true);
+      if (p.video) cover.classList.add('has-video');
+      var open = h('button', {
+        type: 'button',
+        'class': 'frame-open',
+        'aria-label': p.title + (p.video ? ', video' : '') + (stamp ? ', ' + stamp : '')
+      }, [
+        h('span', { 'class': 'frame-label' }, [
+          h('span', { 'class': 'frame-title', text: labelMode === 'date' ? stamp : p.title }),
+          h('span', { 'class': 'frame-year', text: labelMode === 'date' ? '' : stamp })
+        ]),
+        cover
+      ]);
+      open.addEventListener('click', function () { g.viewer.open(g, p.id); });
+      frames[p.id] = h('li', { 'class': 'frame', 'data-id': p.id }, [open]);
+    });
+    applyFilter('All');
+  }
+
+  function initDesign() {
+    var viewer = document.getElementById('viewer');
+    var galleries = [];
+
+    /* Pages with one wall: <div id="wall" data-collection="..."> */
+    var wall = document.getElementById('wall');
+    if (wall) {
+      var projects = collection(wall, 'design').filter(function (p) { return p && p.id && p.images && p.images.length; });
+      if (!projects.length) {
+        wall.parentNode.insertBefore(
+          emptyMessage('No work added yet. Add items to js/content.js and they will show up here.'),
+          wall
+        );
+      } else {
+        galleries.push({
+          wall: wall,
+          filters: document.getElementById('filters'),
+          count: document.getElementById('count'),
+          more: document.getElementById('more'),
+          section: wall.closest('section'),
+          projects: projects,
+          noun: wall.getAttribute('data-noun') || 'project',
+          labelMode: wall.getAttribute('data-label'),          /* "date": cards show the date, not the title */
+          limit: parseInt(wall.getAttribute('data-initial'), 10) || Infinity
+        });
+      }
+    }
+
+    /* Volunteering page: one block per project, <section data-posts="project"> */
+    Array.prototype.forEach.call(document.querySelectorAll('[data-posts]'), function (box) {
+      var postWall = box.querySelector('.wall');
+      if (!postWall) return;
+      var project = box.getAttribute('data-posts');
+      var list = postsFor(project).filter(function (p) { return p.images && p.images.length; });
+      if (!list.length) {
+        box.hidden = true;
+        return;
+      }
+      /* When posts are copied in from Facebook and Instagram, the note under the heading says so. */
+      var feed = window.SOCIAL_FEED;
+      var note = box.querySelector('[data-feed-note]');
+      if (note && feed && feed.synced && Array.isArray(feed[project]) && feed[project].length) {
+        var checked = longDate(String(feed.synced).slice(0, 10));
+        note.textContent += ' New posts from Facebook and Instagram are copied here automatically' + (checked ? '; last updated ' + checked : '') + '.';
+      }
+      galleries.push({
+        wall: postWall,
+        filters: box.querySelector('.filters'),
+        count: box.querySelector('.count'),
+        more: box.querySelector('.more button'),
+        section: box,
+        projects: list,
+        noun: postWall.getAttribute('data-noun') || 'post',
+        labelMode: postWall.getAttribute('data-label'),
+        limit: parseInt(postWall.getAttribute('data-initial'), 10) || Infinity
+      });
+    });
+
+    if (!galleries.length || !viewer) return;
+    var shared = makeViewer(viewer);
+    galleries.forEach(function (g) {
+      g.byId = {};
+      g.viewer = shared;
+      buildGallery(g);
     });
 
     /* Share links: tim-mcdowell.html#project=social-20260730-1 opens that item */
     function openFromHash() {
       var match = /^#project=(.+)$/.exec(location.hash);
-      if (match) openProject(decodeURIComponent(match[1]));
-      else if (viewer.open) viewer.close();
+      if (match) {
+        var id = decodeURIComponent(match[1]);
+        galleries.some(function (g) {
+          if (!g.byId[id]) return false;
+          shared.open(g, id);
+          return true;
+        });
+      } else if (viewer.open) {
+        viewer.close();
+      }
     }
     window.addEventListener('hashchange', openFromHash);
     openFromHash();

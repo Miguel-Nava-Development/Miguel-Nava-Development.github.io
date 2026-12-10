@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=20261123f">
+  <link rel="stylesheet" href="css/styles.css?v=20261210a">
   <script>document.documentElement.className += ' js';</script>
 </head>
 <body id="top" data-page="marketing">
@@ -81,35 +81,72 @@
       <!--
         To add a volunteer project: copy one <li> below and change the name, role, year, text and links.
         Links to other sites open in a new tab (target="_blank" rel="noopener").
+        Each project can have a "Posts" block: <section class="posts" data-posts="name">. The posts in it come
+        from js/content.js (volunteeringPosts, project: "name") and from js/posts.js, which tools/sync_posts.py
+        fills from Facebook and Instagram. A block with no posts hides itself.
+        A picture goes to the right of the text, like on the Diplomas page (<div class="diploma-row">).
       -->
       <ul class="companies companies--ruled">
         <li>
           <div class="company company--text">
             <div class="company-body">
-              <h3 class="company-name">Porchlight Theatre <span class="nb">Company</span></h3>
-              <p class="job-meta"><span>Volunteer, advertising and graphic design</span><span>2026</span></p>
-              <p class="company-text">I volunteer my advertising and graphic design for this live theatre company in Sudbury, Ontario, for free.</p>
-              <div class="jump">
-                <a class="btn" href="https://www.porchlighttheatre.org/" target="_blank" rel="noopener">Porchlight website<span class="visually-hidden"> (opens in a new tab)</span></a>
-                <a class="btn btn--quiet" href="https://www.facebook.com/porchlighttheatrecompany" target="_blank" rel="noopener">Facebook page<span class="visually-hidden"> for Porchlight Theatre Company (opens in a new tab)</span></a>
-                <a class="btn btn--quiet" href="https://www.instagram.com/porchlight_theatre_company/" target="_blank" rel="noopener">Instagram<span class="visually-hidden"> for Porchlight Theatre Company (opens in a new tab)</span></a>
+              <div class="diploma-text">
+                <h3 class="company-name">Porchlight Theatre <span class="nb">Company</span></h3>
+                <p class="job-meta"><span>Volunteer, advertising and graphic design</span><span>2026</span></p>
+                <p class="company-text">I volunteer my advertising and graphic design for this live theatre company in Sudbury, Ontario, for free.</p>
+                <div class="jump">
+                  <a class="btn" href="https://www.porchlighttheatre.org/" target="_blank" rel="noopener">Porchlight website<span class="visually-hidden"> (opens in a new tab)</span></a>
+                  <a class="btn btn--quiet" href="https://www.facebook.com/porchlighttheatrecompany" target="_blank" rel="noopener">Facebook page<span class="visually-hidden"> for Porchlight Theatre Company (opens in a new tab)</span></a>
+                  <a class="btn btn--quiet" href="https://www.instagram.com/porchlight_theatre_company/" target="_blank" rel="noopener">Instagram<span class="visually-hidden"> for Porchlight Theatre Company (opens in a new tab)</span></a>
+                </div>
               </div>
+              <section class="posts" id="posts-porchlight" aria-labelledby="posts-porchlight-title" data-posts="porchlight">
+                <div class="posts-head">
+                  <h4 class="company-sub" id="posts-porchlight-title">Posts</h4>
+                  <p class="section-note" data-feed-note>Graphics I design for the company. Open one to see it larger.</p>
+                </div>
+                <div class="toolbar">
+                  <div class="filters" role="group" aria-label="Filter posts by type"></div>
+                  <p class="count" aria-live="polite"></p>
+                </div>
+                <noscript><p class="empty">The posts need JavaScript. Turn it on in your browser settings.</p></noscript>
+                <div class="wall" data-noun="post" data-initial="8" data-max-cols="4"></div>
+                <p class="more"><button class="btn btn--quiet" type="button" hidden>Show all posts</button></p>
+              </section>
             </div>
           </div>
         </li>
         <li>
-          <div class="company company--described">
+          <div class="company company--text">
             <div class="company-body">
-              <h3 class="company-name">Pok&eacute;mon GO <span class="nb">trainer page</span></h3>
-              <p class="job-meta"><span>Founder and designer</span><span>2026</span></p>
-              <p class="company-text">I started this Pok&eacute;mon GO page myself, from the first idea to the launch, and I run it. I designed its background image and I also made its Instagram account.</p>
-              <div class="jump">
-                <a class="btn" href="https://www.facebook.com/profile.php?id=61596685379381" target="_blank" rel="noopener">Facebook page<span class="visually-hidden"> for the Pokémon GO trainer page (opens in a new tab)</span></a>
-                <a class="btn btn--quiet" href="https://www.instagram.com/gosudburytrainers/" target="_blank" rel="noopener">Instagram<span class="visually-hidden"> for the Pokémon GO trainer page (opens in a new tab)</span></a>
+              <div class="diploma-row">
+                <div class="diploma-text">
+                  <h3 class="company-name">Pok&eacute;mon GO <span class="nb">trainer page</span></h3>
+                  <p class="job-meta"><span>Founder and designer</span><span>2026</span></p>
+                  <p class="company-text">I started this Pok&eacute;mon GO page myself, from the first idea to the launch, and I run it. I designed its background image and I also made its Instagram account.</p>
+                  <div class="jump">
+                    <a class="btn" href="https://www.facebook.com/profile.php?id=61596685379381" target="_blank" rel="noopener">Facebook page<span class="visually-hidden"> for the Pokémon GO trainer page (opens in a new tab)</span></a>
+                    <a class="btn btn--quiet" href="https://www.instagram.com/gosudburytrainers/" target="_blank" rel="noopener">Instagram<span class="visually-hidden"> for the Pokémon GO trainer page (opens in a new tab)</span></a>
+                  </div>
+                </div>
+                <figure class="diploma">
+                  <img src="assets/volunteering/pokemon-go-banner.jpg" width="1640" height="720" alt="The banner I designed for the Pok&eacute;mon GO page: an autumn view of a lakeside park, with Pok&eacute;mon on a bench, on the path and in the water">
+                  <figcaption>The banner I designed for the page.</figcaption>
+                </figure>
               </div>
-            </div>
-            <div class="company-boards">
-              <span class="board" style="--r: 1640 / 720"><img src="assets/volunteering/pokemon-go-banner.jpg" alt="The banner I designed for the Pok&eacute;mon GO page: an autumn view of a lakeside park, with Pok&eacute;mon on a bench, on the path and in the water"><span class="handles" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span>
+              <section class="posts" id="posts-pokemon" aria-labelledby="posts-pokemon-title" data-posts="pokemon">
+                <div class="posts-head">
+                  <h4 class="company-sub" id="posts-pokemon-title">Posts</h4>
+                  <p class="section-note" data-feed-note>Event guides and posts I design for the page. Open one to see every slide.</p>
+                </div>
+                <div class="toolbar">
+                  <div class="filters" role="group" aria-label="Filter posts by type"></div>
+                  <p class="count" aria-live="polite"></p>
+                </div>
+                <noscript><p class="empty">The posts need JavaScript. Turn it on in your browser settings.</p></noscript>
+                <div class="wall" data-noun="post" data-initial="8" data-max-cols="4"></div>
+                <p class="more"><button class="btn btn--quiet" type="button" hidden>Show all posts</button></p>
+              </section>
             </div>
           </div>
         </li>
@@ -133,7 +170,30 @@
     </div>
   </footer>
 
-  <script src="js/content.js?v=20261123f"></script>
-  <script src="js/site.js?v=20261123f"></script>
+  <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-stage">
+      <div class="viewer-art" id="viewer-art"></div>
+      <ul class="viewer-thumbs" id="viewer-thumbs" aria-label="Images in this post"></ul>
+    </div>
+    <div class="viewer-info">
+      <button class="chip viewer-close" type="button" id="viewer-close">Close</button>
+      <div>
+        <p class="viewer-meta" id="viewer-meta"></p>
+        <h2 class="viewer-title" id="viewer-title"></h2>
+      </div>
+      <p class="viewer-posted" id="viewer-posted" hidden></p>
+      <p id="viewer-summary"></p>
+      <a class="viewer-link" id="viewer-link" href="#" target="_blank" rel="noopener" hidden></a>
+      <dl class="specs" id="viewer-specs"></dl>
+      <div class="viewer-nav">
+        <button class="chip" type="button" id="viewer-prev">Previous</button>
+        <button class="chip" type="button" id="viewer-next">Next</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/content.js?v=20261210a"></script>
+  <script src="js/posts.js?v=20261210a"></script>
+  <script src="js/site.js?v=20261210a"></script>
 </body>
 </html>

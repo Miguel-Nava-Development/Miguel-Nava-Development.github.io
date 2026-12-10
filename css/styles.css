@@ -1040,6 +1040,15 @@ button { font: inherit; color: inherit; }
   .diploma-row { grid-template-columns: minmax(0, 1fr); justify-content: start; }
   .diploma { justify-self: start; max-width: 40rem; }
 }
+/* ---------- Volunteering page: the posts under each project ---------- */
+.posts { width: 100%; margin-top: clamp(1.75rem, 3.5vw, 2.75rem); }
+.posts-head { display: grid; gap: 0.6rem; margin-bottom: 1rem; }
+.posts-head .company-sub { margin: 0; }
+.posts-head p, .posts .toolbar p { margin: 0; }
+.posts .toolbar { margin-bottom: 1.25rem; }
+/* Captions copied from Facebook and Instagram keep their line breaks */
+#viewer-summary { white-space: pre-line; }
+
 .cert-group + .cert-group { margin-top: clamp(2rem, 4vw, 3rem); }
 .cert-group .company-sub { margin-top: 0; margin-bottom: 0.9rem; }
 .cert-list {
